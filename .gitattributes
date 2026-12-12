@@ -1,17 +1,21 @@
+# Normalize all text files to LF
 * text=auto eol=lf
 
-*.conf text eol=lf
-*.html text eol=lf
-*.ini text eol=lf
-*.js text eol=lf
-*.json text eol=lf
-*.md text eol=lf
-*.php text eol=lf
-*.sh text eol=lf
-*.yaml text eol=lf
-*.yml text eol=lf
-api/bin/console text eol=lf
-composer.lock text eol=lf merge=ours
-
+# Binary files
 *.ico binary
 *.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+
+# Generated files: collapsed in GitHub diffs and excluded from language stats
+api/composer.lock linguist-generated
+api/symfony.lock linguist-generated
+api/config/reference.php linguist-generated
+api/config/schema.json linguist-generated
+front/pnpm-lock.yaml linguist-generated
