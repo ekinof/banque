@@ -1,0 +1,21 @@
+includes:
+    - vendor/phpstan/phpstan/conf/bleedingEdge.neon
+
+parameters:
+    level: 8
+    phpVersion: 80500
+
+    paths:
+        - bin/
+        - config/
+        - public/
+        - src/
+
+    excludePaths:
+        - config/preload.php
+        - config/reference.php
+
+    treatPhpDocTypesAsCertain: true
+
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml

@@ -1,4 +1,10 @@
 {
+    "phpstan/phpstan": {
+        "version": "2.4.0"
+    },
+    "squizlabs/php_codesniffer": {
+        "version": "4.0.4"
+    },
     "symfony/console": {
         "version": "8.2",
         "recipe": {
