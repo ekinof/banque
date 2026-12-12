@@ -1,0 +1,25 @@
+###> IDE ###
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.code-workspace
+.fleet/
+.zed/
+*.sublime-project
+*.sublime-workspace
+.project
+.settings/
+.classpath
+nbproject/
+*.swp
+*.swo
+*~
+###< IDE ###
+
+###> OS ###
+.DS_Store
+Thumbs.db
+desktop.ini
+###< OS ###
