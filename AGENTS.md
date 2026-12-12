@@ -39,7 +39,7 @@ Compose files:
 
 - `compose.yaml`: shared configuration;
 - `compose.override.yaml`: dev, loaded automatically (ports 2080/2443, `node`
-  service, Xdebug);
+  service, Xdebug off by default);
 - `compose.prod.yaml`: prod, one image with Symfony and the built front.
 
 ## Commands

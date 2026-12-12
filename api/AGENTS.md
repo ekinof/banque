@@ -61,6 +61,11 @@ the services that a recipe adds a second time.
   requests. Don't keep request data in static properties or in services that
   aren't reset (implement `ResetInterface` if needed). In dev the worker
   restarts when a file changes.
+- Xdebug is installed in the dev image but off by default (`XDEBUG_MODE=off`),
+  because it slows every request and every command down. Keep it off. Enable it
+  only for the task that needs it, then disable it again:
+  `make xdebug.on` / `make xdebug.off` for step debugging, or
+  `-e XDEBUG_MODE=coverage` on the one command that computes code coverage.
 - There's no need to clear the cache in dev: the kernel rebuilds what changed.
 - When something fails, read `docker compose logs php` and `var/log/dev.log`
   before changing code.

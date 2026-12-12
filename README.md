@@ -49,7 +49,7 @@ make style.fix               # corrige le style et applique Rector
 make front.check             # oxlint, ESLint, vue-tsc, Vitest
 ```
 
-Xdebug : `make xdebug.on` / `make xdebug.off`
+Xdebug est désactivé par défaut (il ralentit PHP). Pour déboguer : `make xdebug.on`, puis `make xdebug.off`.
 
 ## Environnements
 
