@@ -2,7 +2,7 @@
 # Development environment override
 services:
   php:
-    image: ${IMAGES_PREFIX:-}app-php-dev
+    image: ${IMAGES_PREFIX:-banque-}app-php-dev
     build:
       context: .
       target: frankenphp_dev
@@ -17,11 +17,33 @@ services:
       #- /app/vendor
     environment:
       FRANKENPHP_WORKER_CONFIG: watch
-      FRANKENPHP_SITE_CONFIG: hot_reload
       # See https://xdebug.org/docs/all_settings#mode
       XDEBUG_MODE: "${XDEBUG_MODE:-develop}"
       APP_ENV: "${APP_ENV:-dev}"
+      DEFAULT_URI: https://${SERVER_NAME:-localhost}:${HTTPS_PORT:-2443}
     extra_hosts:
       # Ensure that host.docker.internal is correctly defined on Linux
       - host.docker.internal:host-gateway
     tty: true
+    # Ports 80/443 are used by other local projects
+    ports: !override
+      - name: http
+        target: 80
+        published: ${HTTP_PORT:-2080}
+        protocol: tcp
+      - name: https
+        target: 443
+        published: ${HTTPS_PORT:-2443}
+        protocol: tcp
+      - name: http3
+        target: 443
+        published: ${HTTP3_PORT:-2443}
+        protocol: udp
+
+  database:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-25432}:5432"
+
+  valkey:
+    ports:
+      - "127.0.0.1:${VALKEY_PORT:-26379}:6379"

@@ -1,6 +1,6 @@
 # Banque
 
-Application Symfony 8.2 / PHP 8.6, servie par [FrankenPHP](https://frankenphp.dev) et Caddy dans Docker.
+Application Symfony 8.2 / PHP 8.5, servie par [FrankenPHP](https://frankenphp.dev) et Caddy dans Docker.
 
 ## Prérequis
 
@@ -24,7 +24,7 @@ docker compose down --remove-orphans
 ## Environnements
 
 - `compose.yaml` : configuration commune
-- `compose.override.yaml` : développement (Xdebug, hot reload, worker en mode watch), chargé automatiquement
+- `compose.override.yaml` : développement (Xdebug, worker en mode watch), chargé automatiquement
 - `compose.prod.yaml` : production (`docker compose -f compose.yaml -f compose.prod.yaml up --wait`)
 
 Xdebug : `XDEBUG_MODE=debug docker compose up --wait`
