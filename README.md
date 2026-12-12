@@ -67,4 +67,11 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 
 The rules for coding agents are in the `AGENTS.md` files and in `.agents/`.
 
-Based on the [dunglas/symfony-docker](https://github.com/dunglas/symfony-docker) template (MIT).
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Don't open a public issue.
+
+## License
+
+[MIT](LICENSE). Based on the [dunglas/symfony-docker](https://github.com/dunglas/symfony-docker)
+template (MIT).
