@@ -11,11 +11,12 @@ Read the `AGENTS.md` of the app you change in addition to this one.
 
 Instructions and configuration for coding agents are tool-agnostic:
 
-- instructions go in `AGENTS.md` files (this one, `api/AGENTS.md`,
-  `front/AGENTS.md`), never in a tool-specific file such as `CLAUDE.md`;
-- shared agent configuration (skills, commands, prompts...) goes in the
-  `.agents/` directory at the root, never in a tool-specific directory such as
-  `.claude/`. `.claude/` is ignored by git.
+- project knowledge goes in `AGENTS.md` files (this one, `api/AGENTS.md`,
+  `front/AGENTS.md`);
+- shared agent configuration goes in `.agents/` (see `.agents/README.md`).
+
+Read every file in `.agents/rules/` before you change the project. They apply
+to every agent and every model.
 
 ## Architecture
 
