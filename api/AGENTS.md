@@ -1,8 +1,18 @@
-# AGENTS.md
+# AGENTS.md (api)
 
-This is a Symfony application. `composer.json` gives the versions of Symfony and
-PHP. `symfony.lock` lists the recipes that ran. Check both before you assume
-that a package is installed.
+Symfony API of the banking application. Read the root `AGENTS.md` first.
+
+`composer.json` gives the versions of Symfony and PHP. `symfony.lock` lists the
+recipes that ran. Check both before you assume that a package is installed.
+
+## API
+
+- Every route is under `/api`: `config/routes.yaml` adds the prefix to all
+  controllers. Write `#[Route('/accounts')]`, not `#[Route('/api/accounts')]`.
+- The API returns JSON only. It renders no HTML and serves no assets: the front
+  is a separate app in `front/`.
+- The API is stateless: don't store anything in the PHP session.
+- `GET /api/health` is used by the CI to check that the API answers.
 
 ## Installing packages
 
@@ -10,6 +20,12 @@ Before writing infrastructure code or adding a third-party library, check
 whether a Symfony component does the job: Lock, Cache, HttpClient, Mailer,
 Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
 `composer require` installs it.
+
+Run Composer in the container: `docker compose exec php composer require ...`.
+
+Flex recipes can add services to `compose.yaml` or `compose.override.yaml`.
+PostgreSQL (`database`) and Valkey (`valkey`) are already defined there: remove
+the services that a recipe adds a second time.
 
 ## Configuration
 
@@ -20,6 +36,8 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
   `config/schema.json` is their JSON schema, which editors use and `lint:yaml`
   checks when `opis/json-schema` is installed. Both are regenerated when the
   container is rebuilt in debug mode. Read them instead of guessing an option.
+- Don't set an option to its default value. `config/reference.php` shows the
+  defaults.
 - Prefer attributes to configuration files: `#[Route]`, `#[IsGranted]`,
   `#[AsCommand]`, `#[AsEventListener]`, `#[AsMessageHandler]`, `#[Autowire]`,
   `#[Target]`... Services are autowired and autoconfigured, so a service
@@ -30,59 +48,39 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
 - `.env` is committed and contains default values only. Secrets go in
   `.env.local`, which is ignored by git, or in the vault
   (`bin/console secrets:set`).
+- Infrastructure URLs come from `compose.yaml`: `DATABASE_URL` (PostgreSQL) and
+  `REDIS_URL` (Valkey).
 
 ## Running the app
 
-- If `compose.yaml` runs services (database, mailer...), run commands through
-  the Symfony CLI: `symfony console ...`, `symfony php bin/phpunit`. The CLI
-  exposes the env vars of the running containers, and `bin/console` alone
-  doesn't see them. `symfony serve -d` starts a web server.
+- Run every command in the `php` container:
+  `docker compose exec php bin/console ...`. The container has the environment
+  variables of `compose.yaml`; a `bin/console` run on the host doesn't.
+- FrankenPHP runs Symfony in worker mode: the kernel stays in memory between
+  requests. Don't keep request data in static properties or in services that
+  aren't reset (implement `ResetInterface` if needed). In dev the worker
+  restarts when a file changes.
 - There's no need to clear the cache in dev: the kernel rebuilds what changed.
-- When something fails, read `var/log/dev.log` and the profiler (`/_profiler`
-  lists the last requests) before changing code.
+- When something fails, read `docker compose logs php` and `var/log/dev.log`
+  before changing code.
 - Makers (`bin/console make:*`) ask for missing arguments, and a
   non-interactive shell then waits forever. Pass all the arguments, with
   `--no-interaction`.
 
 ## Tests
 
-`symfony/test-pack` provides PHPUnit: run `php bin/phpunit`. Extend
-`WebTestCase` to test HTTP requests and `KernelTestCase` to test services. These
-helpers replace a lot of setup code:
+`symfony/test-pack` provides PHPUnit (not installed yet): run
+`docker compose exec php bin/phpunit`. Extend `WebTestCase` to test HTTP
+requests and `KernelTestCase` to test services. These helpers replace a lot of
+setup code:
 
-- `$client->loginUser($user)` instead of submitting a login form;
+- `$client->loginUser($user)` instead of calling the login endpoint;
 - `MessengerAssertionsTrait`: a message sent to an async transport isn't handled
   during a test. Call `consumeQueuedMessages()` and check what the handler did,
   such as the email it sent, or the handler stays untested;
 - `#[UseRecord]` to record HTTP exchanges once and replay them, instead of
   calling real APIs;
 - `ClockSensitiveTrait::mockTime()` to control the time.
-
-## Writing
-
-These rules apply to comments, commit messages, docs and anything written for
-the team:
-
-- Write plain, factual English, because many readers aren't native speakers.
-  Write one idea per sentence and use verbs in their everyday sense. Repeat the
-  noun instead of using a pronoun that makes the reader look back.
-- State facts, not how good they are. Avoid words like "robust", "seamless",
-  "powerful" or "simply", exclamation marks and emoji.
-- Start with what changes for the reader, then explain why. Don't repeat what
-  the code or the diff already shows.
-- Use commas, colons and parentheses, not em-dashes.
-- A commit message says what changed in one line, plus a sentence or two when
-  the reason isn't obvious.
-
-## Code
-
-- Write a comment only for what the code can't say, such as a reason, a
-  reference to a spec or a non-obvious constraint. Don't narrate the code.
-- Don't set an option to its default value. `config/reference.php` shows the
-  defaults.
-- Fix a bug by writing a test that reproduces it first.
-- Keep the diff to what the task needs: no unrelated renames, reformatting or
-  refactoring.
 
 ## When a package gets in the way
 
@@ -92,7 +90,7 @@ the app write boilerplate, in Symfony or in any other package:
 - Before you write a workaround, check that the problem is real. Reproduce it in
   a few lines, compare the installed version with the latest release, and
   search the issues and pull requests of the project.
-- For a performance issue, measure it first, with the profiler or a benchmark,
+- For a performance issue, measure it first, with a profiler or a benchmark,
   and keep the numbers.
 - Keep the workaround small. Link the workaround to the upstream issue or pull
   request in a comment, so that it can be removed after the fix is released.
@@ -107,7 +105,8 @@ the app write boilerplate, in Symfony or in any other package:
 ## Look it up
 
 Symfony's APIs change between versions, and what you remember may be outdated.
-The application can tell what exists:
+The application can tell what exists (prefix each command with
+`docker compose exec php`):
 
 - `bin/console debug:autowiring <keyword>`: the services you can type-hint;
 - `bin/console debug:autoconfiguration <keyword>`: the attributes and interfaces
@@ -115,11 +114,20 @@ The application can tell what exists:
 - `bin/console debug:config <root key>`: the configuration as resolved;
 - `bin/console debug:router`, `debug:container --env-vars`, `debug:messenger`,
   `debug:event-dispatcher`...;
-- `bin/console lint:container`, `lint:yaml config/`, `lint:twig templates/`: to
-  catch errors before running;
+- `bin/console lint:container`, `lint:yaml config/`: to catch errors before
+  running;
 - `vendor/symfony/<package>/CHANGELOG.md`: what each version added, deprecated
   or removed. Read the sections of the recent versions before you use a
   component;
 - the source and the docblocks in `vendor/`;
 - https://symfony.com/doc/current/, switched to the version of `composer.json`
   when it differs.
+
+## Docker
+
+- `Dockerfile` builds the dev image (`frankenphp_dev`) and the prod image
+  (`frankenphp_prod`). The prod image also builds the front, from the `front`
+  named build context (`compose.prod.yaml`).
+- `frankenphp/Caddyfile` does the routing between the API and the front.
+- Add a PHP extension in the `install-php-extensions` list of the
+  `frankenphp_base` stage, then rebuild: `docker compose build php`.
