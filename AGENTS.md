@@ -89,6 +89,11 @@ This application handles banking data. These rules apply to both apps:
 These rules apply to comments, commit messages, docs and anything written for
 the team:
 
+- Everything written in the repository is in English: code, comments, commit
+  messages, docs (`README.md`, `AGENTS.md`, `.agents/`), configuration and
+  error messages for developers. Don't mix languages in a file or a sentence.
+  Text shown to the users of the application is the exception: it is in
+  French.
 - Write plain, factual English, because many readers aren't native speakers.
   Write one idea per sentence and use verbs in their everyday sense. Repeat the
   noun instead of using a pronoun that makes the reader look back.
