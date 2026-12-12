@@ -7,6 +7,16 @@ Banking application. Monorepo with two apps, each with its own `AGENTS.md`:
 
 Read the `AGENTS.md` of the app you change in addition to this one.
 
+## Agent files
+
+Instructions and configuration for coding agents are tool-agnostic:
+
+- instructions go in `AGENTS.md` files (this one, `api/AGENTS.md`,
+  `front/AGENTS.md`), never in a tool-specific file such as `CLAUDE.md`;
+- shared agent configuration (skills, commands, prompts...) goes in the
+  `.agents/` directory at the root, never in a tool-specific directory such as
+  `.claude/`. `.claude/` is ignored by git.
+
 ## Architecture
 
 Everything runs in Docker Compose. Nothing (PHP, Composer, Node, pnpm) is
