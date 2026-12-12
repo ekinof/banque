@@ -141,7 +141,7 @@ RUN npm install --global --no-audit --no-fund "pnpm@${PNPM_VERSION}"
 
 WORKDIR /front
 
-COPY --from=front package.json pnpm-lock.yaml ./
+COPY --from=front package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY --from=front . ./
