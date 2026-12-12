@@ -18,6 +18,13 @@ nbproject/
 *~
 ###< IDE ###
 
+###> AI agents ###
+# Shared agent configuration goes in .agents/ (see AGENTS.md)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+###< AI agents ###
+
 ###> OS ###
 .DS_Store
 Thumbs.db

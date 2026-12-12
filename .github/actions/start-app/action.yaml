@@ -1,0 +1,30 @@
+name: Start the app
+description: Load the image of the build job, restore api/vendor/ and start the php, database and valkey services.
+
+inputs:
+  vendor-key:
+    description: The cache key of api/vendor/, the same as in the build job.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Download the php image
+      uses: actions/download-artifact@v8
+      with:
+        name: php-dev-image
+        path: ${{ runner.temp }}
+    - name: Load the php image
+      shell: bash
+      run: docker load --input "$RUNNER_TEMP/php-dev-image.tar"
+    - name: Restore api/vendor/
+      uses: actions/cache/restore@v6
+      with:
+        path: api/vendor
+        key: ${{ inputs.vendor-key }}
+        fail-on-cache-miss: true
+    # The php service depends on database and valkey, which start with it.
+    # The node service runs the Vite dev server, which the checks don't need.
+    - name: Start services
+      shell: bash
+      run: docker compose up --wait --no-build php
