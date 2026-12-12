@@ -37,15 +37,19 @@ Arrêt : `docker compose down --remove-orphans`
 
 ## Commandes courantes
 
+`make` liste tous les raccourcis. Les principaux :
+
 ```bash
-docker compose exec php bin/console ...    # Symfony
-docker compose exec php composer ...       # dépendances PHP
-docker compose exec node pnpm ...          # dépendances / scripts front
-docker compose exec node pnpm lint         # oxlint + ESLint
-docker compose exec node pnpm test:unit    # Vitest
+make up / make down          # démarrer / arrêter
+make sf c=about              # bin/console
+make composer c='req ...'    # Composer
+make pnpm c='add ...'        # pnpm (front)
+make style.check             # PHPStan, PHP_CodeSniffer, Rector, PHPArkitect
+make style.fix               # corrige le style et applique Rector
+make front.check             # oxlint, ESLint, vue-tsc, Vitest
 ```
 
-Xdebug : `XDEBUG_MODE=debug docker compose up --wait`
+Xdebug : `make xdebug.on` / `make xdebug.off`
 
 ## Environnements
 
@@ -56,6 +60,8 @@ Xdebug : `XDEBUG_MODE=debug docker compose up --wait`
 
 ## Conventions
 
-Commits au format [Conventional Commits](https://www.conventionalcommits.org/). Branche de travail : `dev`, branche stable : `main`.
+Commits au format [Conventional Commits](https://www.conventionalcommits.org/), voir `.agents/rules/git-rules.md`. Branche de travail : `dev`, branche stable : `main`.
+
+Les règles destinées aux agents de code sont dans les `AGENTS.md` et dans `.agents/`.
 
 Basé sur le template [dunglas/symfony-docker](https://github.com/dunglas/symfony-docker) (MIT).
