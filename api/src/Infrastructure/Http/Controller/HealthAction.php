@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Controller;
+namespace App\Infrastructure\Http\Controller;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class HealthController
+final readonly class HealthAction
 {
     #[Route('/health', name: 'health', methods: ['GET'])]
     public function __invoke(): JsonResponse
