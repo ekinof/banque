@@ -4,12 +4,12 @@ services:
   php:
     image: ${IMAGES_PREFIX:-banque-}app-php-dev
     build:
-      context: .
+      context: ./api
       target: frankenphp_dev
     volumes:
-      - ./:/app
-      - ./frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
-      - ./frankenphp/conf.d/20-app.dev.ini:/usr/local/etc/php/app.conf.d/20-app.dev.ini:ro
+      - ./api:/app
+      - ./api/frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
+      - ./api/frankenphp/conf.d/20-app.dev.ini:/usr/local/etc/php/app.conf.d/20-app.dev.ini:ro
       # Keep var/ off the bind-mount for faster I/O on Mac/Windows; comment to inspect from the host.
       - /app/var
       # If you develop on Mac or Windows you can remove the vendor/ directory
@@ -17,6 +17,7 @@ services:
       #- /app/vendor
     environment:
       FRANKENPHP_WORKER_CONFIG: watch
+      FRONT_MODE: front_dev
       # See https://xdebug.org/docs/all_settings#mode
       XDEBUG_MODE: "${XDEBUG_MODE:-develop}"
       APP_ENV: "${APP_ENV:-dev}"
@@ -24,6 +25,9 @@ services:
     extra_hosts:
       # Ensure that host.docker.internal is correctly defined on Linux
       - host.docker.internal:host-gateway
+    depends_on:
+      node:
+        condition: service_started
     tty: true
     # Ports 80/443 are used by other local projects
     ports: !override
@@ -39,6 +43,20 @@ services:
         target: 443
         published: ${HTTP3_PORT:-2443}
         protocol: udp
+
+  node:
+    image: ${IMAGES_PREFIX:-banque-}app-node-dev
+    build:
+      context: ./front
+      target: front_dev
+    # Same UID/GID as the host user, so node_modules/ and package-lock.json stay writable
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /front
+    environment:
+      VITE_HMR_CLIENT_PORT: ${HTTPS_PORT:-2443}
+    volumes:
+      - ./front:/front
+    restart: unless-stopped
 
   database:
     ports:

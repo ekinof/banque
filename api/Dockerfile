@@ -2,6 +2,7 @@
 
 # Versions
 FROM dunglas/frankenphp:1-php8.5 AS frankenphp_upstream
+FROM node:26-alpine AS node_upstream
 
 # The different stages of this Dockerfile are meant to be built into separate images
 # https://docs.docker.com/build/building/multi-stage/#stop-at-a-specific-build-stage
@@ -135,6 +136,20 @@ RUN <<-'EOF'
 	rm -rf /var/lib/apt/lists/*
 EOF
 
+# Front build (Vite + Vue), from the "front" named build context
+FROM node_upstream AS front_builder
+
+ARG PNPM_VERSION=12.29.0
+RUN npm install --global --no-audit --no-fund "pnpm@${PNPM_VERSION}"
+
+WORKDIR /front
+
+COPY --from=front package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+
+COPY --from=front . ./
+RUN pnpm run build-only
+
 # Prod FrankenPHP image
 FROM debian:13-slim AS frankenphp_prod
 
@@ -142,6 +157,7 @@ SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 ENV APP_ENV=prod
 ENV PHP_INI_SCAN_DIR=":/usr/local/etc/php/app.conf.d"
+ENV FRONT_MODE=front_static
 
 COPY --from=frankenphp_prod_builder /usr/local/bin/frankenphp /usr/local/bin/frankenphp
 COPY --from=frankenphp_prod_builder /usr/local/bin/php /usr/local/bin/php
@@ -175,6 +191,8 @@ COPY --link --exclude=var --from=frankenphp_prod_builder /app /app
 # Group 0 + g=u for arbitrary-UID runtimes (e.g. OpenShift).
 COPY --chown=www-data:0 --from=frankenphp_prod_builder /app/var /app/var
 RUN chmod g=u /app/var
+
+COPY --link --from=front_builder /front/dist /app/front
 
 COPY --link --chmod=755 frankenphp/docker-entrypoint.sh /usr/local/bin/docker-entrypoint
 

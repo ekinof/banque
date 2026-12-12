@@ -4,7 +4,9 @@ services:
   php:
     image: ${IMAGES_PREFIX:-banque-}app-php-prod
     build:
-      context: .
+      context: ./api
+      additional_contexts:
+        front: ./front
       target: frankenphp_prod
     environment:
       APP_SECRET: ${APP_SECRET}

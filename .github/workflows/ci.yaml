@@ -40,12 +40,12 @@ jobs:
             *.cache-from=type=gha,scope=refs/heads/main
             *.cache-to=type=gha,scope=${{github.ref}},mode=max
       - name: Start services
-        run: docker compose up --wait --no-build
-      - name: Check HTTP reachability
-        run: curl -v --fail-with-body http://localhost
-      # Uncomment when the homepage is configured, or change the path to check
-      # - name: Check HTTPS reachability
-      #   run: curl -v --insecure --fail-with-body https://localhost
+        run: HOST_UID="$(id -u)" HOST_GID="$(id -g)" docker compose up --wait --no-build
+      - name: Check API health
+        run: curl -v --insecure --fail-with-body https://localhost:2443/api/health
+      - name: Check front
+        # Vite starts after pnpm install in the node container
+        run: curl -v --insecure --fail-with-body --retry 30 --retry-delay 2 --retry-all-errors https://localhost:2443/
       # Uncomment if Doctrine ORM is installed
       # - name: Create test database
       #   run: docker compose exec -T php bin/console -e test doctrine:database:create
@@ -58,6 +58,37 @@ jobs:
       # Uncomment if Doctrine ORM is installed
       # - name: Doctrine Schema Validator
       #   run: docker compose exec -T php bin/console -e test doctrine:schema:validate
+  front:
+    name: Front
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: front
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: front/package.json
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: front/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm exec oxlint . && pnpm exec eslint .
+      - name: Type check
+        run: pnpm run type-check
+      - name: Unit tests
+        run: pnpm exec vitest run
+      - name: Build
+        run: pnpm run build-only
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -80,3 +111,5 @@ jobs:
           VALIDATE_BIOME_FORMAT: false
           VALIDATE_BIOME_LINT: false
           VALIDATE_PYTHON_BLACK: false
+          # The front has its own lint job (oxlint, ESLint, Prettier config)
+          FILTER_REGEX_EXCLUDE: front/.*
