@@ -12,7 +12,8 @@ recipes that ran. Check both before you assume that a package is installed.
 - The API returns JSON only. It renders no HTML and serves no assets: the front
   is a separate app in `front/`.
 - The API is stateless: don't store anything in the PHP session.
-- `GET /api/health` is used by the CI to check that the API answers.
+- `GET /api/health` (`HealthAction`) is used by the CI to check that the API
+  answers.
 
 ## Installing packages
 
@@ -66,6 +67,36 @@ the services that a recipe adds a second time.
 - Makers (`bin/console make:*`) ask for missing arguments, and a
   non-interactive shell then waits forever. Pass all the arguments, with
   `--no-interaction`.
+
+## Code quality
+
+The CI runs these checks. Run them before you commit:
+
+- `make style.check`: PHPStan (level 8), PHP_CodeSniffer (PSR-12 and Slevomat
+  rules), Rector (dry run) and PHPArkitect;
+- `make style.fix`: fixes the code style and applies the Rector changes.
+
+The configuration files are `phpstan.dist.neon`, `phpcs.xml.dist`, `rector.php`
+and `phparkitect.php`.
+
+## Architecture
+
+`src/` has three layers. A layer depends only on the layers before it, and
+`phparkitect.php` checks the rules:
+
+- `App\Domain`: entities, value objects, repository interfaces
+  (`Domain\Repository\*Interface`). Depends on no framework, except the
+  Doctrine mapping attributes and Symfony Uid.
+- `App\Application`: use cases. `Command\*Command`, `Query\*Query`,
+  `Handler\*Handler`, `DTO\*DTO`, and the interfaces that the infrastructure
+  implements (`Contract\*Interface`).
+- `App\Infrastructure`: everything that touches a framework or the outside
+  world. Controllers are in `Infrastructure\Http\Controller`, handle one route
+  in `__invoke()` and are named `*Action`. Doctrine repositories are in
+  `Infrastructure\Persistence\Doctrine\Repository`, named `Doctrine*Repository`.
+
+Commands, queries, handlers, DTOs, controllers and repositories are `final
+readonly` classes.
 
 ## Tests
 

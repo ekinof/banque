@@ -44,6 +44,9 @@ Compose files:
 
 ## Commands
 
+`make` lists the shortcuts of the `Makefile` (Docker, Symfony, code quality,
+front). The underlying commands:
+
 ```bash
 docker compose up --wait                  # start
 docker compose down --remove-orphans      # stop
@@ -62,16 +65,8 @@ docker compose run --rm --no-deps --entrypoint "" php chown -R "$(id -u):$(id -g
 
 ## Git
 
-- Branches: work on `dev`, `main` is stable. Merge to `main` through a pull
-  request.
-- Commit messages follow Conventional Commits:
-  `<type>(<scope>): <summary>`, in English, imperative mood.
-  - Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`,
-    `chore`.
-  - Scopes: `api`, `front`, `docker`, `ci`, `deps`, `core` (whole repository).
-- Don't add `Co-Authored-By` or any other attribution trailer to commits.
-- Don't commit secrets, `.env.local` files, IDE files or generated files that
-  are ignored.
+Follow `.agents/rules/git-rules.md`: branches, Conventional Commits (types,
+scopes, format) and what a commit may contain.
 
 ## Security
 
