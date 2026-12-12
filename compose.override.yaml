@@ -25,9 +25,6 @@ services:
     extra_hosts:
       # Ensure that host.docker.internal is correctly defined on Linux
       - host.docker.internal:host-gateway
-    depends_on:
-      node:
-        condition: service_started
     tty: true
     # Ports 80/443 are used by other local projects
     ports: !override
