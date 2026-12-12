@@ -39,6 +39,12 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # typescript-eslint and vue-tsc don't support TypeScript 7 yet
+      # (https://github.com/typescript-eslint/typescript-eslint/issues/10940): change the major by hand.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
 
   # api/Dockerfile (FrankenPHP, Node.js for the front build, Debian) and front/Dockerfile (Node.js)
   - package-ecosystem: docker
